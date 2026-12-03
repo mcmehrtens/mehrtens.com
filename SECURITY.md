@@ -85,7 +85,7 @@ These measures keep the site and its supply chain healthy:
 - **Minimal, audited dependencies.** The dependency surface is kept small and
   reviewed before adoption.
 - **Release-age cooldown.** Dependency updates are held for a minimum release
-  age (currently 7 days) before they become eligible to merge. Renovate will not
+  age (currently 3 days) before they become eligible to merge. Renovate will not
   open a pull request for a younger release, and pnpm’s `minimumReleaseAge`
   additionally blocks too-new transitive dependencies when the lockfile is
   regenerated, reducing exposure to compromised or yanked releases.
@@ -93,7 +93,10 @@ These measures keep the site and its supply chain healthy:
   force-resolved to patched versions via pnpm `overrides`, even before the
   direct dependency adopts the fix upstream.
 - **Automated updates.** Renovate proposes grouped npm and GitHub Actions
-  updates on a weekly schedule.
+  updates as soon as they clear the cooldown. Minor, patch, and digest npm
+  updates merge automatically once every required CI check passes; major
+  updates, minor updates to pre-1.0 packages, and GitHub Actions updates require
+  manual review.
 - **Pinned CI.** GitHub Actions are pinned to full commit SHAs.
 - **Enforced quality gate.** Every change must pass linting, formatting,
   type-checking, and a successful build in CI before it can be deployed.
