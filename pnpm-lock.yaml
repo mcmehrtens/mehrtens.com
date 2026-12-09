@@ -3968,11 +3968,11 @@ packages:
   tinyps@0.5.2:
     resolution: {integrity: sha512-sYhvdbpuo2rGE7u/jPUMiZz4H2LCaOodUtRD9ot4DLNFQbr884g9zozoJnxLI+1r4hXqWkmdHUl8Yig2Rllxxw==}
 
-  tldts-core@7.6.4:
-    resolution: {integrity: sha512-QywQ9lgQyZMuc3NVlqmuxHOhlwirSdvgD/vDLvX8dZYcYgy1cdri5rY/TXDHcF4J3VBSdJLcJNIJI6zGJ7jE+w==}
+  tldts-core@7.6.5:
+    resolution: {integrity: sha512-dcPNRMXwCKhW3IEuq3Z+plhj5O47f0YnAT66YG1TlYcha3pMySDOKI8ywUJI2QNpOWLRAzAVrNuZD3qzDeK+IQ==}
 
-  tldts-icann@7.6.4:
-    resolution: {integrity: sha512-2yPdJMXHdWAP5gAAV6GD7MlwkiIJWyOeC87ARcxcmeYeOLRNfMfxR7jBGeAj+wyioDGshhddUxw9OqmYsFW6Sw==}
+  tldts-icann@7.6.5:
+    resolution: {integrity: sha512-bS5eDPMqGKy5WhtGG0lZGFgbrNmUw21ZTqTjil6TWEH7oJlSmma8hwdeW2nJ6izMwKKkY01jG4pk8tb+AwEmVg==}
 
   toidentifier@1.0.1:
     resolution: {integrity: sha512-o5sSPKEkg/DIQNmH43V0/uerLrpzVedkUh8tGNvaeXpfpuwjKenlSox/2O/BTlZUtEe+JG7s5YhEz608PlAHRA==}
@@ -7424,7 +7424,7 @@ snapshots:
       robots-parser: 3.1.2
       speedline-core: 1.4.3
       third-party-web: 0.30.0
-      tldts-icann: 7.6.4
+      tldts-icann: 7.6.5
       yargs: 18.2.0
       yargs-parser: 22.0.0
     transitivePeerDependencies:
@@ -8803,11 +8803,11 @@ snapshots:
 
   tinyps@0.5.2: {}
 
-  tldts-core@7.6.4: {}
+  tldts-core@7.6.5: {}
 
-  tldts-icann@7.6.4:
+  tldts-icann@7.6.5:
     dependencies:
-      tldts-core: 7.6.4
+      tldts-core: 7.6.5
 
   toidentifier@1.0.1: {}
 
