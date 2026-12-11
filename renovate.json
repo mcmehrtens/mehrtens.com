@@ -6,7 +6,7 @@
   "reviewers": ["mcmehrtens"],
   "minimumReleaseAge": "3 days",
   "internalChecksFilter": "strict",
-  "automergeStrategy": "squash",
+  "prConcurrentLimit": 0,
   "prHourlyLimit": 0,
   "constraints": {
     "pnpm": ">=11.9.0"
@@ -17,6 +17,13 @@
     "schedule": ["at any time"],
     "minimumReleaseAge": null
   },
+  "vulnerabilityAlerts": {
+    "enabled": true,
+    "labels": ["dependencies", "security"],
+    "automerge": true,
+    "minimumReleaseAge": "3 days"
+  },
+  "osvVulnerabilityAlerts": true,
   "packageRules": [
     {
       "description": "Group all npm updates into one PR (mirrors Dependabot all-dependencies)",
