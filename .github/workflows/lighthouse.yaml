@@ -18,7 +18,7 @@ permissions:
 jobs:
   lighthouse:
     name: Lighthouse (${{ matrix.profile }})
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     strategy:
       fail-fast: false
       matrix:
@@ -61,7 +61,7 @@ jobs:
     name: Performance, SEO, best practices
     needs: lighthouse
     if: ${{ !cancelled() }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     outputs:
       has_regression: ${{ steps.summary.outputs.has_regression }}
     steps:
@@ -102,7 +102,7 @@ jobs:
     name: Publish results
     needs: summary
     if: ${{ !cancelled() }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     permissions:
       contents: read
       pull-requests: write
