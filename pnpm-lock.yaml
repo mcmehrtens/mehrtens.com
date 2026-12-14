@@ -5,7 +5,6 @@ settings:
   excludeLinksFromLockfile: false
 
 overrides:
-  chrome-launcher@<1.0.0: ^1.2.3
   css-what@>=2.0.0 <8.1.0: ^8.1.0
   glob@>=9.0.0 <14.0.6: ^14.0.6
   katex@>=0.11.0 <0.18.2: ^0.18.2
