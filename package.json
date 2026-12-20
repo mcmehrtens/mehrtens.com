@@ -56,6 +56,6 @@
     "prettier-plugin-astro": "1.1.2",
     "start-server-and-test": "3.0.13",
     "typescript-eslint": "8.76.0",
-    "wrangler": "4.175.0"
+    "wrangler": "4.176.0"
   }
 }
