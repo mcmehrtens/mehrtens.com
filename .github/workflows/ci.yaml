@@ -34,6 +34,14 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Audit workflows (zizmor)
+        env:
+          GH_TOKEN: ${{ github.token }} # enables zizmor's online checks
+          # renovate: datasource=pypi depName=zizmor
+          ZIZMOR_VERSION: "1.33.1"
+        run: |
+          pipx run --spec "zizmor==$ZIZMOR_VERSION" zizmor --format=github .github/workflows
+
       - name: Lint (ESLint)
         run: pnpm run lint
 
