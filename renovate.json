@@ -20,25 +20,35 @@
   "vulnerabilityAlerts": {
     "enabled": true,
     "labels": ["dependencies", "security"],
-    "automerge": true,
     "minimumReleaseAge": "3 days"
   },
   "osvVulnerabilityAlerts": true,
+  "customManagers": [
+    {
+      "description": "PyPI tool versions pinned in workflows",
+      "customType": "regex",
+      "managerFilePatterns": ["/^\\.github/workflows/.+\\.ya?ml$/"],
+      "matchStrings": [
+        "# renovate: datasource=(?<datasource>pypi) depName=(?<depName>\\S+)\\n\\s+[A-Z_]+: \"?(?<currentValue>[^\\s\"]+)"
+      ]
+    }
+  ],
   "packageRules": [
     {
-      "description": "Group all npm updates into one PR (mirrors Dependabot all-dependencies)",
+      "description": "Group npm majors into one PR",
       "matchManagers": ["npm"],
       "matchUpdateTypes": ["!lockFileMaintenance"],
       "groupName": "npm dependencies"
     },
     {
-      "description": "Group Astro into its own PR so an Astro major doesn't block other npm updates",
+      "description": "Group Astro majors into their own PR so they don't block other npm majors",
       "matchPackageNames": ["astro", "@astrojs/**"],
       "groupName": "astro"
     },
     {
-      "description": "Auto-merge non-major updates once required checks pass",
+      "description": "Group all non-major updates into one PR and auto-merge it once required checks pass",
       "matchUpdateTypes": ["minor", "patch", "pin", "pinDigest", "digest"],
+      "groupName": "non-major dependencies",
       "automerge": true
     },
     {
@@ -56,11 +66,22 @@
       "labels": ["dependencies", "needs-review"]
     },
     {
-      "description": "Group all GitHub Actions updates into one PR; never auto-merged",
-      "matchManagers": ["github-actions"],
-      "groupName": "github actions",
+      "description": "Longer cooldown for GitHub Actions, which run with repo secrets",
+      "matchDepTypes": ["action", "workflow"],
+      "minimumReleaseAge": "7 days"
+    },
+    {
+      "description": "Longer cooldown for Renovate, which runs with a write token",
+      "matchPackageNames": ["docker.io/renovate/renovate"],
+      "minimumReleaseAge": "7 days"
+    },
+    {
+      "description": "Never auto-merge a moved action tag (possible hijack); it keeps the original release date, so the cooldown doesn't apply",
+      "matchDepTypes": ["action", "workflow"],
+      "matchUpdateTypes": ["digest", "pinDigest"],
+      "groupName": null,
       "automerge": false,
-      "labels": ["dependencies", "actions", "needs-allowlist"]
+      "labels": ["dependencies", "actions", "needs-review"]
     },
     {
       "description": "Hand-pinned CVE-remediation floors; do not update",

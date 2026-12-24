@@ -4,7 +4,8 @@ on:
   push:
     branches: [main]
   schedule:
-    - cron: "17 * * * *"
+    - cron: "17 4 * * *"
+      timezone: "America/Chicago"
   workflow_dispatch:
     inputs:
       logLevel:
@@ -67,6 +68,11 @@ jobs:
         uses: renovatebot/github-action@6207c0d561960041bfbfef7521f6603c895b286a # v48.0.4
         with:
           token: ${{ steps.app-token.outputs.token }}
+          # Docker Hub, not the default ghcr.io, which has no release dates for the cooldown.
+          renovate-image: docker.io/renovate/renovate:45.40.2@sha256:a850401774638d4f30761c02999134b5555eb820335a389c5238113ad0e1e0e0
         env:
           LOG_LEVEL: ${{ inputs.logLevel || 'info' }}
           RENOVATE_REPOSITORIES: ${{ github.repository }}
+          # Docker Hub returns 403 to anonymous clients past page 10, which would lose all
+          # release dates.
+          RENOVATE_DOCKER_MAX_PAGES: "10"
