@@ -1,3 +1,4 @@
 pnpm run verify
 pnpm run verify:site
 pnpm run check:security
+pnpm run check:workflows

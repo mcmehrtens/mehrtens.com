@@ -35,12 +35,7 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Audit workflows (zizmor)
-        env:
-          GH_TOKEN: ${{ github.token }} # enables zizmor's online checks
-          # renovate: datasource=pypi depName=zizmor
-          ZIZMOR_VERSION: "1.33.1"
-        run: |
-          pipx run --spec "zizmor==$ZIZMOR_VERSION" zizmor --format=github .github/workflows
+        run: pnpm run check:workflows
 
       - name: Lint (ESLint)
         run: pnpm run lint
@@ -53,6 +48,19 @@ jobs:
 
       - name: Build (astro build)
         run: pnpm run build
+
+  audit-online:
+    name: Workflow audit (online)
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Audit workflows (zizmor)
+        run: sh scripts/audit-workflows.sh --online
+        env:
+          GH_TOKEN: ${{ github.token }}
 
   verify-site:
     name: A11y + internal links

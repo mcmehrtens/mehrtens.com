@@ -68,27 +68,29 @@ install the browser engines:
 pnpm exec playwright install chromium firefox webkit
 ```
 
-You should only need to run this command once on a fresh clone.
+You should only need to run this command once on a fresh clone. The workflow
+audit also needs [uv](https://docs.astral.sh/uv/) (or pipx) on your `PATH`.
 
 ## Scripts reference
 
 These are the scripts I commonly use:
 
-| Command               | What it does                                                                                                     |
-| --------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| `pnpm dev`            | Start the dev server with live reload                                                                            |
-| `pnpm build`          | Build the production site into `dist/`                                                                           |
-| `pnpm preview`        | Serve the production build locally                                                                               |
-| `pnpm lint:fix`       | Fix what [ESLint](https://eslint.org) can and report the rest                                                    |
-| `pnpm format`         | Format the whole project with [Prettier](https://prettier.io)                                                    |
-| `pnpm verify`         | Lint, check formatting, type-check, and build                                                                    |
-| `pnpm verify:site`    | Build and serve the site, then run the accessibility and link checks                                             |
-| `pnpm check:security` | Verify the `security.txt` signature, sync, and expiry                                                            |
-| `pnpm lighthouse`     | Run [Lighthouse](https://developer.chrome.com/docs/lighthouse/) across the mobile, desktop, and low-end profiles |
+| Command                | What it does                                                                                                     |
+| ---------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `pnpm dev`             | Start the dev server with live reload                                                                            |
+| `pnpm build`           | Build the production site into `dist/`                                                                           |
+| `pnpm preview`         | Serve the production build locally                                                                               |
+| `pnpm lint:fix`        | Fix what [ESLint](https://eslint.org) can and report the rest                                                    |
+| `pnpm format`          | Format the whole project with [Prettier](https://prettier.io)                                                    |
+| `pnpm verify`          | Lint, check formatting, type-check, and build                                                                    |
+| `pnpm verify:site`     | Build and serve the site, then run the accessibility and link checks                                             |
+| `pnpm check:security`  | Verify the `security.txt` signature, sync, and expiry                                                            |
+| `pnpm check:workflows` | Audit the GitHub Actions workflows with [zizmor](https://docs.zizmor.sh/)                                        |
+| `pnpm lighthouse`      | Run [Lighthouse](https://developer.chrome.com/docs/lighthouse/) across the mobile, desktop, and low-end profiles |
 
 The full list lives in [`package.json`](package.json). The `verify`,
-`verify:site`, and `check:security` gates are composites of finer-grained
-scripts, and they’re the same ones my hooks and CI run.
+`verify:site`, `check:security`, and `check:workflows` gates are the same ones
+my hooks and CI run.
 
 ## Quality gates and CI overview
 
@@ -113,8 +115,8 @@ machine:
 - [`pre-commit`](.husky/pre-commit) runs
   [lint-staged](https://github.com/lint-staged/lint-staged) over staged files,
   and
-- [`pre-push`](.husky/pre-push) runs the full `verify`, `verify:site`, and
-  `check:security` gates (the same suite CI runs).
+- [`pre-push`](.husky/pre-push) runs the full `verify`, `verify:site`,
+  `check:security`, and `check:workflows` gates (the same suite CI runs).
 
 My editor diagnostics come from the same tools used in the Husky hooks: the
 checked-in [`.zed/`](.zed/settings.json) configuration wires
@@ -128,12 +130,13 @@ checks run:
 - **Gating checks** that must pass before anything merges: linting, formatting,
   type-checking, and a build; accessibility
   ([axe-core](https://github.com/dequelabs/axe-core) across Chromium, Firefox,
-  and WebKit) and internal-link integrity; and the `security.txt` signature,
-  sync, and expiry check. These run on every push and pull request.
+  and WebKit) and internal-link integrity; an offline audit of the workflows;
+  and the `security.txt` signature, sync, and expiry check. These run on every
+  push and pull request.
 - **Non-gating reports** that inform but don’t block:
-  [Lighthouse](https://developer.chrome.com/docs/lighthouse/) and an
-  external-link sweep. These run on pull requests and pushes to `main`, plus a
-  weekly schedule.
+  [Lighthouse](https://developer.chrome.com/docs/lighthouse/), an external-link
+  sweep, and the workflow audit’s online checks. These run on pull requests and
+  pushes to `main`; the first two also run weekly.
 
 `main` is a protected branch. Every change must go through a pull request that
 has to pass CI before it can be merged, and merging to `main` is what triggers a

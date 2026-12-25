@@ -22,3 +22,15 @@ jobs:
 
       - name: Check security.txt
         run: sh scripts/check-security-txt.sh
+        env:
+          RENEW_WITHIN_DAYS: ${{ github.event_name == 'schedule' && 60 || 30 }}
+
+      - name: Check in with Healthchecks.io
+        if: ${{ !cancelled() && github.event_name == 'schedule' }}
+        env:
+          PING_KEY: ${{ secrets.HEALTHCHECKS_PING_KEY }}
+          CHECK: mehrtens-com-security-txt
+          FAIL: ${{ job.status != 'success' && '/fail' || '' }}
+        run: |
+          curl -fsS -m 10 --retry 5 -o /dev/null "https://hc-ping.com/$PING_KEY/$CHECK$FAIL" ||
+            echo "::warning::Healthchecks.io ping for $CHECK failed (is HEALTHCHECKS_PING_KEY set?)"
