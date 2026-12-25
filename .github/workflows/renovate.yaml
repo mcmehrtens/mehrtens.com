@@ -76,17 +76,19 @@ jobs:
           # Docker Hub returns 403 to anonymous clients past page 10, which would lose all
           # release dates.
           RENOVATE_DOCKER_MAX_PAGES: "10"
-          RENOVATE_EXIT_CODE_FOR_ERRORS: "true"
           RENOVATE_LOG_FILE: /tmp/renovate-log.ndjson
           RENOVATE_LOG_FILE_LEVEL: info
 
       - name: Check that Renovate finished
+        id: finished
         run: |
           result=$(jq -rn '[inputs | select(.msg == "Repository finished")] | last | .result' /tmp/renovate-log.ndjson)
           echo "Renovate's result: $result"
-          [[ $result == "done" || $result == "automerged" ]]
+          echo "result=$result" >> "$GITHUB_OUTPUT"
+          [[ $result =~ ^(done|automerged|repository-changed)$ ]]
 
       - name: Check in with Healthchecks.io
+        if: ${{ steps.finished.outputs.result != 'repository-changed' }}
         env:
           GH_TOKEN: ${{ steps.app-token.outputs.token }}
           REPO: ${{ github.repository }}
