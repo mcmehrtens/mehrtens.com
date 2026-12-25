@@ -19,6 +19,7 @@ jobs:
   lighthouse:
     name: Lighthouse (${{ matrix.profile }})
     runs-on: ubuntu-26.04
+    timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
@@ -62,6 +63,7 @@ jobs:
     needs: lighthouse
     if: ${{ !cancelled() }}
     runs-on: ubuntu-26.04
+    timeout-minutes: 5
     outputs:
       has_regression: ${{ steps.summary.outputs.has_regression }}
       complete: ${{ steps.summary.outputs.complete }}
@@ -105,6 +107,7 @@ jobs:
     needs: summary
     if: ${{ !cancelled() }}
     runs-on: ubuntu-26.04
+    timeout-minutes: 5
     permissions:
       contents: read
       pull-requests: write
