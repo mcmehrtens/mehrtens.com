@@ -30,5 +30,6 @@ lighthouse-reports/
 lighthouse-summary.md
 lighthouse-badges.json
 lighthouse-regression.txt
+lighthouse-complete.txt
 lychee/
 .lycheecache

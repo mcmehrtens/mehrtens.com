@@ -64,6 +64,7 @@ jobs:
     runs-on: ubuntu-26.04
     outputs:
       has_regression: ${{ steps.summary.outputs.has_regression }}
+      complete: ${{ steps.summary.outputs.complete }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -87,6 +88,7 @@ jobs:
           node scripts/lighthouse-summary.mjs
           cat lighthouse-summary.md >> "$GITHUB_STEP_SUMMARY"
           echo "has_regression=$(cat lighthouse-regression.txt)" >> "$GITHUB_OUTPUT"
+          echo "complete=$(cat lighthouse-complete.txt)" >> "$GITHUB_OUTPUT"
 
       - name: Upload summary and badges
         if: ${{ !cancelled() }}
@@ -153,9 +155,18 @@ jobs:
                 repo: context.repo.repo,
                 title,
                 labels,
+                assignees: ["mcmehrtens"],
                 body,
               });
             }
+
+      - name: Fail if any profile has no results
+        if:
+          ${{ github.event_name != 'pull_request' &&
+          needs.summary.outputs.complete != 'true' }}
+        run: |
+          echo "::error::Lighthouse produced no results for at least one profile"
+          exit 1
 
       - name: Update badges
         if: ${{ github.event_name != 'pull_request' }}
@@ -176,3 +187,12 @@ jobs:
               gist_id: "820df8fd7ec1ecb0ffd03f0727ba9222",
               files,
             });
+
+      - name: Check in with Healthchecks.io
+        if: ${{ github.event_name == 'schedule' }}
+        env:
+          PING_KEY: ${{ secrets.HEALTHCHECKS_PING_KEY }}
+          CHECK: mehrtens-com-lighthouse
+        run: |
+          curl -fsS -m 10 --retry 5 -o /dev/null "https://hc-ping.com/$PING_KEY/$CHECK" ||
+            echo "::warning::Healthchecks.io ping for $CHECK failed (is HEALTHCHECKS_PING_KEY set?)"

@@ -17,12 +17,16 @@ const pathOf = (url) => new URL(url).pathname;
 
 const categoryMin = {};
 let hasData = false;
+let isComplete = true;
 let hasRegression = false;
 const sections = [];
 
 for (const profile of PROFILES) {
   const file = `lighthouse-reports/${profile}/manifest.json`;
-  if (!existsSync(file)) continue;
+  if (!existsSync(file)) {
+    isComplete = false;
+    continue;
+  }
   hasData = true;
 
   const rows = JSON.parse(readFileSync(file, "utf8"))
@@ -40,6 +44,8 @@ for (const profile of PROFILES) {
       });
       return `| \`${pathOf(entry.url)}\` | ${cells.join(" | ")} |`;
     });
+
+  if (rows.length === 0) isComplete = false;
 
   const header = CATEGORIES.map((category) => category.short).join(" | ");
   const divider = CATEGORIES.map(() => "---").join(" | ");
@@ -79,4 +85,5 @@ const badges = Object.fromEntries(
 writeFileSync("lighthouse-summary.md", `${markdown}\n`);
 writeFileSync("lighthouse-badges.json", `${JSON.stringify(badges, null, 2)}\n`);
 writeFileSync("lighthouse-regression.txt", String(hasData && hasRegression));
+writeFileSync("lighthouse-complete.txt", String(isComplete));
 console.log(markdown);

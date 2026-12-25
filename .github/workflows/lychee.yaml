@@ -87,7 +87,7 @@ jobs:
       - name: Open issue on broken links
         if:
           ${{ github.event_name == 'schedule' && needs.links.outputs.exit_code
-          != 0 }}
+          == 2 }}
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         with:
           script: |
@@ -117,6 +117,25 @@ jobs:
                 repo: context.repo.repo,
                 title,
                 labels,
+                assignees: ["mcmehrtens"],
                 body,
               });
             }
+
+      - name:
+          Fail if lychee stopped with an error (not 0 = ok, 2 = broken links)
+        if: ${{ github.event_name == 'schedule' }}
+        env:
+          EXIT_CODE: ${{ needs.links.outputs.exit_code }}
+        run: |
+          echo "lychee exit code: $EXIT_CODE"
+          [ "$EXIT_CODE" = 0 ] || [ "$EXIT_CODE" = 2 ]
+
+      - name: Check in with Healthchecks.io
+        if: ${{ github.event_name == 'schedule' }}
+        env:
+          PING_KEY: ${{ secrets.HEALTHCHECKS_PING_KEY }}
+          CHECK: mehrtens-com-links
+        run: |
+          curl -fsS -m 10 --retry 5 -o /dev/null "https://hc-ping.com/$PING_KEY/$CHECK" ||
+            echo "::warning::Healthchecks.io ping for $CHECK failed (is HEALTHCHECKS_PING_KEY set?)"

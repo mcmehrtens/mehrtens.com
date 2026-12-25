@@ -16,6 +16,7 @@
     "format:check": "prettier --check .",
     "sign:security": "sh scripts/sign-security-txt.sh",
     "check:security": "sh scripts/check-security-txt.sh",
+    "check:workflows": "sh scripts/audit-workflows.sh",
     "check": "astro check",
     "verify": "pnpm run lint && pnpm run format:check && pnpm run check && pnpm run build",
     "test:a11y": "playwright test",

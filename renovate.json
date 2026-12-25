@@ -25,11 +25,11 @@
   "osvVulnerabilityAlerts": true,
   "customManagers": [
     {
-      "description": "PyPI tool versions pinned in workflows",
+      "description": "PyPI tool versions pinned in scripts",
       "customType": "regex",
-      "managerFilePatterns": ["/^\\.github/workflows/.+\\.ya?ml$/"],
+      "managerFilePatterns": ["/^scripts/.+\\.sh$/"],
       "matchStrings": [
-        "# renovate: datasource=(?<datasource>pypi) depName=(?<depName>\\S+)\\n\\s+[A-Z_]+: \"?(?<currentValue>[^\\s\"]+)"
+        "# renovate: datasource=(?<datasource>pypi) depName=(?<depName>\\S+)\\n[A-Z_]+=\"(?<currentValue>[^\"]+)\""
       ]
     }
   ],
@@ -59,7 +59,7 @@
     },
     {
       "description": "Pre-1.0 minor bumps are breaking; keep them manual and out of the auto-merge groups",
-      "matchCurrentVersion": "/^0\\./",
+      "matchCurrentVersion": "/^v?0\\./",
       "matchUpdateTypes": ["minor"],
       "groupName": "pre-1.0 minor updates",
       "automerge": false,

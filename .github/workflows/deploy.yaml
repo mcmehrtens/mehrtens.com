@@ -3,6 +3,8 @@ name: Deploy
 on:
   push:
     branches: [main]
+  schedule:
+    - cron: "0 13 * * 6"
   workflow_dispatch:
 
 concurrency:
@@ -69,3 +71,19 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+
+  check-in:
+    name: Check in with Healthchecks.io
+    needs: [build, deploy]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-26.04
+    permissions: {}
+    steps:
+      - name: Ping
+        env:
+          PING_KEY: ${{ secrets.HEALTHCHECKS_PING_KEY }}
+          CHECK: mehrtens-com-deploy
+          FAIL: ${{ needs.deploy.result != 'success' && '/fail' || '' }}
+        run: |
+          curl -fsS -m 10 --retry 5 -o /dev/null "https://hc-ping.com/$PING_KEY/$CHECK$FAIL" ||
+            echo "::warning::Healthchecks.io ping for $CHECK failed (is HEALTHCHECKS_PING_KEY set?)"
