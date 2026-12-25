@@ -19,6 +19,7 @@ jobs:
   links:
     name: External link check
     runs-on: ubuntu-26.04
+    timeout-minutes: 10
     outputs:
       exit_code: ${{ steps.lychee.outputs.exit_code }}
     steps:
@@ -66,6 +67,7 @@ jobs:
       ${{ !cancelled() && needs.links.result == 'success' && (github.event_name
       == 'pull_request' || github.event_name == 'schedule') }}
     runs-on: ubuntu-26.04
+    timeout-minutes: 5
     permissions:
       contents: read
       pull-requests: write
