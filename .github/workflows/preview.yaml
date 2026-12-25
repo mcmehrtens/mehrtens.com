@@ -68,11 +68,17 @@ jobs:
       - name: Upload preview version
         id: preview
         run: |
-          out=$(pnpm exec wrangler versions upload --preview-alias "pr-${{ github.event.pull_request.number }}")
-          echo "$out"
-          url=$(echo "$out" | grep -oE 'https://pr-[0-9]+-[a-z0-9.-]+\.workers\.dev' | head -1)
+          pnpm exec wrangler versions upload --preview-alias "pr-$PR"
+          url=$(jq -r 'select(.type == "version-upload") | .preview_alias_url // empty' "$WRANGLER_OUTPUT_FILE_PATH")
+          if [[ $url != https://* ]]; then
+            echo "::error::Wrangler reported no preview URL"
+            exit 1
+          fi
           echo "url=$url" >> "$GITHUB_OUTPUT"
         env:
+          PR: ${{ github.event.pull_request.number }}
+          # Wrangler also writes what it did to this file, as JSON.
+          WRANGLER_OUTPUT_FILE_PATH: ${{ runner.temp }}/wrangler.ndjson
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
       - name: Comment preview URL on PR

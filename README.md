@@ -69,7 +69,8 @@ pnpm exec playwright install chromium firefox webkit
 ```
 
 You should only need to run this command once on a fresh clone. The workflow
-audit also needs [uv](https://docs.astral.sh/uv/) (or pipx) on your `PATH`.
+audit also needs [uv](https://docs.astral.sh/uv/) (or pipx) on your `PATH`, and
+the Renovate check needs [Docker](https://www.docker.com/) running.
 
 ## Scripts reference
 
@@ -86,11 +87,12 @@ These are the scripts I commonly use:
 | `pnpm verify:site`     | Build and serve the site, then run the accessibility and link checks                                             |
 | `pnpm check:security`  | Verify the `security.txt` signature, sync, and expiry                                                            |
 | `pnpm check:workflows` | Audit the GitHub Actions workflows with [zizmor](https://docs.zizmor.sh/)                                        |
+| `pnpm check:renovate`  | Validate `renovate.json` with [Renovate](https://docs.renovatebot.com/)’s own validator                          |
 | `pnpm lighthouse`      | Run [Lighthouse](https://developer.chrome.com/docs/lighthouse/) across the mobile, desktop, and low-end profiles |
 
 The full list lives in [`package.json`](package.json). The `verify`,
-`verify:site`, `check:security`, and `check:workflows` gates are the same ones
-my hooks and CI run.
+`verify:site`, `check:security`, `check:workflows`, and `check:renovate` gates
+are the same ones my hooks and CI run.
 
 ## Quality gates and CI overview
 
@@ -116,7 +118,8 @@ machine:
   [lint-staged](https://github.com/lint-staged/lint-staged) over staged files,
   and
 - [`pre-push`](.husky/pre-push) runs the full `verify`, `verify:site`,
-  `check:security`, and `check:workflows` gates (the same suite CI runs).
+  `check:security`, `check:workflows`, and `check:renovate` gates (the same
+  suite CI runs).
 
 My editor diagnostics come from the same tools used in the Husky hooks: the
 checked-in [`.zed/`](.zed/settings.json) configuration wires
@@ -130,9 +133,9 @@ checks run:
 - **Gating checks** that must pass before anything merges: linting, formatting,
   type-checking, and a build; accessibility
   ([axe-core](https://github.com/dequelabs/axe-core) across Chromium, Firefox,
-  and WebKit) and internal-link integrity; an offline audit of the workflows;
-  and the `security.txt` signature, sync, and expiry check. These run on every
-  push and pull request.
+  and WebKit) and internal-link integrity; an offline audit of the workflows; a
+  check of the Renovate config; and the `security.txt` signature, sync, and
+  expiry check. These run on every push and pull request.
 - **Non-gating reports** that inform but don’t block:
   [Lighthouse](https://developer.chrome.com/docs/lighthouse/), an external-link
   sweep, and the workflow audit’s online checks. These run on pull requests and
