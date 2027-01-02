@@ -3,7 +3,7 @@
 # hook check the same things; --online adds the checks that need GH_TOKEN.
 
 # renovate: datasource=pypi depName=zizmor
-ZIZMOR_VERSION="1.33.1"
+ZIZMOR_VERSION="1.34.0"
 
 if [ "$1" = "--online" ]; then mode=""; else mode="--offline"; fi
 

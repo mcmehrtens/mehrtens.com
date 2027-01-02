@@ -71,7 +71,7 @@ jobs:
         with:
           token: ${{ steps.app-token.outputs.token }}
           # Docker Hub, not the default ghcr.io, which has no release dates for the cooldown.
-          renovate-image: docker.io/renovate/renovate:45.53.0@sha256:f547723781f99f299128c8797ac3fb903648c98892f0e69e34c04c6c73a4b872
+          renovate-image: docker.io/renovate/renovate:45.54.6@sha256:44438e260bfb273a4cadea167296ab6fb58c0ce9803c11bd908332c1791a3edd
         env:
           LOG_LEVEL: ${{ inputs.logLevel || 'info' }}
           RENOVATE_REPOSITORIES: ${{ github.repository }}
